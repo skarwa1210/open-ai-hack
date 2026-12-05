@@ -27,12 +27,14 @@ const LEGAL_LINES: Partial<Record<Category, Record<Lang, string>>> = {
   },
 };
 
-const T = {
+type Strings = { to: string; re: string; greeting: string; intro: string; law: string; ask: string; closing: string; name: string; apt: string };
+
+const T: Record<Lang, Strings> = {
   en: {
     to: "To: Owner / Managing Agent",
-    re: (addr: string) => `Re: Request for repairs at ${addr}`,
+    re: "Re: Request for repairs at {addr}",
     greeting: "Dear Owner or Managing Agent,",
-    intro: (addr: string) => `I am the tenant at ${addr}. I am writing to formally request repairs for the following conditions in my apartment:`,
+    intro: "I am the tenant at {addr}. I am writing to formally request repairs for the following conditions in my apartment:",
     law: "These conditions affect my health and safety. Under New York's warranty of habitability (Real Property Law 235-b) and the NYC Housing Maintenance Code, you are responsible for correcting them.",
     ask: "Please contact me within 7 days to schedule the repairs. I am keeping a record of these conditions, including dated photos. If they are not corrected, I may file a complaint with 311.",
     closing: "Sincerely,",
@@ -41,40 +43,77 @@ const T = {
   },
   es: {
     to: "Para: Propietario / Agente administrador",
-    re: (addr: string) => `Asunto: Solicitud de reparaciones en ${addr}`,
+    re: "Asunto: Solicitud de reparaciones en {addr}",
     greeting: "Estimado propietario o agente administrador:",
-    intro: (addr: string) => `Resido en ${addr}. Le escribo para solicitar formalmente reparaciones de las siguientes condiciones en mi apartamento:`,
+    intro: "Resido en {addr}. Le escribo para solicitar formalmente reparaciones de las siguientes condiciones en mi apartamento:",
     law: "Estas condiciones afectan mi salud y seguridad. Según la garantía de habitabilidad de Nueva York (Ley de Bienes Raíces 235-b) y el Código de Mantenimiento de Viviendas de NYC, usted es responsable de corregirlas.",
     ask: "Por favor, comuníquese conmigo dentro de 7 días para programar las reparaciones. Estoy guardando un registro de estas condiciones, incluidas fotos con fecha. Si no se corrigen, puedo presentar una queja al 311.",
     closing: "Atentamente,",
     name: "[Su nombre]",
     apt: "Apartamento",
   },
-} as const;
+};
 
-function formatDate(lang: Lang, now: Date): string {
-  return now.toLocaleDateString(lang === "es" ? "es-US" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" });
+function formatDate(locale: string, now: Date): string {
+  try {
+    return now.toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" });
+  } catch {
+    return now.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" });
+  }
 }
 
-function render(lang: Lang, req: LetterRequest, issues: DetectedIssue[], now: Date): string {
-  const t = T[lang];
+type Pack = { locale: string; t: Strings; legal: (c: Category) => string | undefined; english: boolean };
+
+function render(pack: Pack, req: LetterRequest, issues: DetectedIssue[], now: Date): string {
+  const { t } = pack;
   const addr = req.unit ? `${req.address}, ${t.apt} ${req.unit}` : req.address;
+  const fill = (s: string) => s.split("{addr}").join(addr);
   const list = issues.map((i, n) => {
-    const label = lang === "en" ? i.label_en || i.label : i.label;
-    const evidence = lang === "en" ? i.evidence_en || i.evidence : i.evidence;
+    const label = pack.english ? i.label_en || i.label : i.label;
+    const evidence = pack.english ? i.evidence_en || i.evidence : i.evidence;
     return `${n + 1}. ${label}${evidence ? `: ${evidence}` : ""}`;
   });
   const categories = [...new Set(issues.map((i) => i.category))];
-  const legal = categories.map((c) => LEGAL_LINES[c]?.[lang]).filter(Boolean);
+  const legal = categories.map((c) => pack.legal(c)).filter(Boolean) as string[];
   return [
-    formatDate(lang, now), "", t.to, t.re(addr), "", t.greeting, "", t.intro(addr), "", ...list, "",
+    formatDate(pack.locale, now), "", t.to, fill(t.re), "", t.greeting, "", fill(t.intro), "", ...list, "",
     t.law, ...legal.flatMap((line) => ["", line]), "", t.ask, "", t.closing, req.tenant_name?.trim() || t.name,
   ].join("\n");
 }
 
+const pack = (lang: Lang): Pack => ({
+  locale: lang === "es" ? "es-US" : "en-US",
+  t: T[lang],
+  legal: (c) => LEGAL_LINES[c]?.[lang],
+  english: lang === "en",
+});
+
+/** Synchronous letter for the stored languages (en for the landlord, es copy). */
 export function buildLetter(req: LetterRequest, now = new Date()): LetterResponse {
   const base = (req.lang || "en").toLowerCase().split("-")[0];
-  const letter_en = render("en", req, req.issues, now);
+  const letter_en = render(pack("en"), req, req.issues, now);
   // The English letter uses label_en / evidence_en; the tenant's copy uses their language.
-  return base === "es" ? { letter_en, letter_translated: render("es", req, req.issues, now) } : { letter_en };
+  return base === "es" ? { letter_en, letter_translated: render(pack("es"), req, req.issues, now) } : { letter_en };
+}
+
+/**
+ * Tenant's copy in any other language: template sentences come from `translate` (cached, so no
+ * AI call at letter time once warmed); problem descriptions come from the photo analysis, which
+ * is already in the tenant's language. Returns undefined if translation is unavailable.
+ */
+export async function buildTranslatedCopy(
+  req: LetterRequest,
+  lang: string,
+  translate: (texts: string[]) => Promise<string[] | null>,
+  now = new Date(),
+): Promise<string | undefined> {
+  const keys = Object.keys(T.en) as (keyof Strings)[];
+  const cats = Object.keys(LEGAL_LINES) as Category[];
+  const source = [...keys.map((k) => T.en[k]), ...cats.map((c) => LEGAL_LINES[c]!.en)];
+  const out = await translate(source);
+  if (!out) return undefined;
+  const t = Object.fromEntries(keys.map((k, i) => [k, out[i]])) as Strings;
+  if (!t.re.includes("{addr}") || !t.intro.includes("{addr}")) return undefined; // placeholder lost: don't risk it
+  const legalMap = Object.fromEntries(cats.map((c, i) => [c, out[keys.length + i]])) as Partial<Record<Category, string>>;
+  return render({ locale: lang, t, legal: (c) => legalMap[c], english: false }, req, req.issues, now);
 }

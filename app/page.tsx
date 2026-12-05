@@ -1,46 +1,54 @@
+import { Building2, Camera, ChevronRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
-const FLOWS = [
+const FLOWS: { href: string; icon: LucideIcon; title: string; es: string; text: string }[] = [
   {
     href: "/report",
-    icon: "📷",
-    title: "Something's wrong",
-    subtitle: "Algo está mal",
-    text: "Take a photo of a problem at home. See your rights in your language and get a letter for your landlord.",
+    icon: Camera,
+    title: "Something's wrong at home",
+    es: "Algo está mal en mi casa",
+    text: "Take a photo. See your rights in your language and get a letter for your landlord.",
   },
   {
     href: "/building",
-    icon: "🔎",
-    title: "Should I rent here?",
-    subtitle: "¿Debo alquilar aquí?",
-    text: "Look up an address. See what city records and tenant reports show before you sign.",
+    icon: Building2,
+    title: "Thinking of renting here",
+    es: "Pienso alquilar aquí",
+    text: "Type an address. See what city records and tenants say about the building before you sign.",
   },
 ];
 
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-lg space-y-4 p-4 pb-12">
-      <header className="py-6">
-        <h1 className="text-3xl font-bold">Know your home, know your rights</h1>
-        <p className="mt-2 text-slate-600">Help for New York City renters, especially if you are new here.</p>
-      </header>
-      {FLOWS.map((flow) => (
-        <Link
-          key={flow.href}
-          href={flow.href}
-          className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-600"
-        >
-          <span className="text-4xl" aria-hidden>
-            {flow.icon}
-          </span>
-          <h2 className="mt-3 text-xl font-semibold">{flow.title}</h2>
-          <p lang="es" className="text-sm text-emerald-700">
-            {flow.subtitle}
-          </p>
-          <p className="mt-2 text-slate-600">{flow.text}</p>
-        </Link>
-      ))}
-      <p className="text-xs text-slate-500">General information, not legal advice.</p>
+    <main className="mx-auto w-full max-w-3xl px-5 py-10 sm:py-16">
+      <h1 className="max-w-xl text-4xl leading-tight font-bold sm:text-5xl">Know your home. Know your rights.</h1>
+      <p className="mt-4 max-w-xl text-xl text-ink-soft">
+        For New York City renters, especially if you are new here. Plain language, your language, official sources.
+      </p>
+
+      <nav aria-label="Choose what you need" className="mt-10 divide-y-2 divide-ink border-y-2 border-ink">
+        {FLOWS.map(({ href, icon: Icon, title, es, text }) => (
+          <Link
+            key={href}
+            href={href}
+            className="group flex items-center gap-4 py-6 transition-colors hover:bg-white sm:gap-6 sm:px-4"
+          >
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-teal text-white">
+              <Icon aria-hidden className="size-7" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-2xl font-bold group-hover:underline">{title}</span>
+              <span lang="es" className="block font-bold text-teal">
+                {es}
+              </span>
+              <span className="mt-1 block text-ink-soft">{text}</span>
+            </span>
+            <ChevronRight aria-hidden className="size-7 shrink-0 text-ink-soft" />
+          </Link>
+        ))}
+      </nav>
+
+      <p className="mt-8 text-muted">General information, not legal advice.</p>
     </main>
   );
 }

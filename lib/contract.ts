@@ -100,5 +100,9 @@ export type LetterResponse = {
 export type ReportRequest = { bbl: string; categories: Category[]; note?: string };
 export type ReportResponse = { id: string };
 
+// GET /api/reports?bbl=...
+export type TenantReport = ReportRequest & { id: string; created_at: string };
+export type ReportsResponse = { reports: TenantReport[] };
+
 // Error shape for every route
 export type ApiError = { error: string };

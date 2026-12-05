@@ -16,8 +16,9 @@ const letter = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "Know your home, know your rights",
-  description: "Help for New York City renters",
+  title: { default: "LemonAid", template: "%s | LemonAid" },
+  description:
+    "When life gives you lemons, file a complaint. Photo to rights to landlord letter, and building histories, for New York City renters.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

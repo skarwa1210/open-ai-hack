@@ -1,5 +1,6 @@
 import { Building2, Camera, ChevronRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import LemonMark from "@/components/LemonMark";
 
 const FLOWS: { href: string; icon: LucideIcon; title: string; es: string; text: string }[] = [
   {
@@ -21,7 +22,12 @@ const FLOWS: { href: string; icon: LucideIcon; title: string; es: string; text: 
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-10 sm:py-16">
-      <h1 className="max-w-xl text-4xl leading-tight font-bold sm:text-5xl">Know your home. Know your rights.</h1>
+      <p className="flex items-center gap-3 text-2xl font-bold">
+        <LemonMark className="size-11" /> LemonAid
+      </p>
+      <h1 className="mt-8 max-w-xl text-4xl leading-tight font-bold sm:text-5xl">
+        When life gives you lemons, file a complaint.
+      </h1>
       <p className="mt-4 max-w-xl text-xl text-ink-soft">
         For New York City renters, especially if you are new here. Plain language, your language, official sources.
       </p>

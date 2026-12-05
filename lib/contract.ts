@@ -34,6 +34,8 @@ export type DetectedIssue = {
   severity: Severity;
   evidence: string; // what in the photo supports this
   confidence: number; // 0..1
+  label_en?: string; // English versions, used in the letter to the landlord
+  evidence_en?: string;
 };
 
 export type AnalyzeResponse = {

@@ -1,0 +1,24 @@
+{
+  "building": {
+    "bbl": "2033150044",
+    "bin": "2016000",
+    "address": "2800 CRESTON AVENUE",
+    "borough": "BRONX",
+    "lat": 40.8665,
+    "lon": -73.8943
+  },
+  "categories": [
+    { "category": "heat_hot_water", "city": { "complaints_2y": 2220, "open_violations": 12, "last_date": "2026-12-03" }, "tenant_reports": { "count": 3, "last_date": "2026-12-04" } },
+    { "category": "mold_leak", "city": { "complaints_2y": 140, "open_violations": 9, "last_date": "2026-11-20" }, "tenant_reports": { "count": 1, "last_date": "2026-11-28" } },
+    { "category": "pests", "city": { "complaints_2y": 63, "open_violations": 4, "last_date": "2026-10-11" }, "tenant_reports": { "count": 0 } },
+    { "category": "plumbing", "city": { "complaints_2y": 88, "open_violations": 6, "last_date": "2026-11-02" }, "tenant_reports": { "count": 0 } },
+    { "category": "electrical", "city": { "complaints_2y": 21, "open_violations": 1, "last_date": "2026-07-15" }, "tenant_reports": { "count": 0 } }
+  ],
+  "timeline": [
+    { "date": "2026-12-04", "source": "tenant", "category": "heat_hot_water", "text": "No heat in apartment for 3 days (tenant report)" },
+    { "date": "2026-12-03", "source": "311", "category": "heat_hot_water", "text": "HEAT/HOT WATER: ENTIRE BUILDING" },
+    { "date": "2026-11-20", "source": "hpd", "category": "mold_leak", "text": "Class B: Trace and abate mold condition in bathroom" },
+    { "date": "2026-11-02", "source": "311", "category": "plumbing", "text": "PLUMBING: WATER SUPPLY" },
+    { "date": "2026-10-11", "source": "hpd", "category": "pests", "text": "Class C: Abate the infestation consisting of roaches" }
+  ]
+}

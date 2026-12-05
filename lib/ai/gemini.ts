@@ -24,7 +24,7 @@ function toGeminiSchema(schema: JsonSchema): JsonSchema {
 export async function geminiJson(prompt: string, image?: { mime: string; base64: string }): Promise<unknown> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set in .env.local");
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const parts: unknown[] = [{ text: prompt }];
   if (image) parts.push({ inline_data: { mime_type: image.mime, data: image.base64 } });
 

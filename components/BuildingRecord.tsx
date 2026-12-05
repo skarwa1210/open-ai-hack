@@ -223,7 +223,17 @@ function Timeline({ timeline, today }: { timeline: TimelineEvent[]; today: strin
 
 export default function BuildingRecord({ data }: { data: BuildingResponse }) {
   const today = todayInNyc();
-  const timeline = [...data.timeline].sort((a, b) => b.date.localeCompare(a.date));
+  // A report that covers several problems arrives once per problem; show its note once.
+  const seen = new Set<string>();
+  const timeline = [...data.timeline]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .filter((t) => {
+      if (t.source !== "tenant") return true;
+      const key = `${t.date}|${t.text}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   const active = data.categories.filter((c) => total(c) > 0).sort((a, b) => total(b) - total(a));
   // A report can cover several problems, so the largest per-problem count is the safe lower bound.
   const tenantCount = Math.max(0, ...data.categories.map((c) => c.tenant_reports.count));

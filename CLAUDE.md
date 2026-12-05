@@ -19,4 +19,5 @@
 - **Secrets:** `OPENAI_API_KEY` goes only in `.env.local`. Never commit keys.
 - **Demo first:** the demo must never break. Cache external API responses for the demo addresses, and handle empty and error states.
 - **Wording:** always "city records show", never claims about a specific landlord. Never "safe" or legal advice; we give information plus official sources.
+- **UI work:** read `DESIGN.md` first. The project skills `frontend-design` (direction) and `ui-ux-pro-max` (checks, lookups) are vendored in `.claude/skills/` and load automatically.
 - **No em dashes** in user-facing text.

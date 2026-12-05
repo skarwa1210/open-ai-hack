@@ -1,0 +1,44 @@
+// OWNER: Ronak. Reads the curated rules in data/rights.json.
+// The LLM never invents law: rules come only from that file.
+import data from "@/data/rights.json";
+import { CATEGORIES, type Category, type Right } from "@/lib/contract";
+
+type Localized = Record<string, string>;
+type Entry = { rule: Localized; what_to_do?: Localized; source_url: string };
+
+const SUPPORTED_LANGS = ["en", "es"] as const;
+
+/** Picks the stored language, falling back to English for anything else. */
+export function resolveLang(lang: string | undefined): (typeof SUPPORTED_LANGS)[number] {
+  const base = (lang ?? "en").toLowerCase().split("-")[0];
+  return (SUPPORTED_LANGS as readonly string[]).includes(base) ? (base as "en" | "es") : "en";
+}
+
+function toRight(category: Category, entry: Entry, lang: "en" | "es"): Right {
+  return {
+    category,
+    rule: entry.rule[lang] ?? entry.rule.en,
+    what_to_do: entry.what_to_do?.[lang] ?? entry.what_to_do?.en ?? "",
+    source_url: entry.source_url,
+  };
+}
+
+export function isCategory(value: unknown): value is Category {
+  return typeof value === "string" && (CATEGORIES as readonly string[]).includes(value);
+}
+
+/** Rights for the given categories, in request order, plus the always-relevant ones (tagged "other"). */
+export function getRights(categories: Category[], lang: string): Right[] {
+  const l = resolveLang(lang);
+  const table = data.rights as Record<Category, Entry[]>;
+  const unique = [...new Set(categories.length ? categories : (["other"] as Category[]))];
+  const specific = unique.flatMap((c) => (table[c] ?? []).map((e) => toRight(c, e, l)));
+  const always = (data.always as Entry[]).map((e) => toRight("other", e, l));
+  return [...specific, ...always];
+}
+
+/** Newcomer traps for flow B ("Should I rent here?"): deposit cap, broker fees, move-in condition. */
+export function getNewcomerRights(lang: string): Right[] {
+  const l = resolveLang(lang);
+  return (data.newcomer as Entry[]).map((e) => toRight("other", e, l));
+}

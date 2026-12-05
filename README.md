@@ -1,4 +1,8 @@
-# open-ai-hack: housing rights for NYC newcomers
+# LemonAid
+
+**When life gives you lemons, file a complaint.**
+
+Housing rights for NYC newcomers.
 
 Snap a photo of a problem in your apartment, learn your rights in your language, and send your landlord a letter. Before renting, look up any building's history from city records and past tenants' reports.
 

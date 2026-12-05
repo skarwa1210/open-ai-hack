@@ -1,6 +1,4 @@
 // OWNER: Ronak. Google Gemini adapter (free tier, temporary until we have OpenAI credits).
-import { ANALYZE_SCHEMA } from "./prompt";
-
 const API = "https://generativelanguage.googleapis.com/v1beta/models";
 
 type JsonSchema = { [k: string]: unknown };
@@ -21,10 +19,14 @@ function toGeminiSchema(schema: JsonSchema): JsonSchema {
   return out;
 }
 
-export async function geminiJson(prompt: string, image?: { mime: string; base64: string }): Promise<unknown> {
+export async function geminiJson(
+  prompt: string,
+  schema: object,
+  image?: { mime: string; base64: string },
+  model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+): Promise<unknown> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set in .env.local");
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const parts: unknown[] = [{ text: prompt }];
   if (image) parts.push({ inline_data: { mime_type: image.mime, data: image.base64 } });
 
@@ -36,10 +38,10 @@ export async function geminiJson(prompt: string, image?: { mime: string; base64:
       generationConfig: {
         temperature: 0.2,
         responseMimeType: "application/json",
-        responseSchema: toGeminiSchema(ANALYZE_SCHEMA as unknown as JsonSchema),
+        responseSchema: toGeminiSchema(schema as JsonSchema),
       },
     }),
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(image ? 30_000 : 90_000), // photos fail fast to the demo cache; translations get longer
   });
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };

@@ -1,7 +1,8 @@
-// OWNER: Ronak. Returns curated rights from data/rights.json (en + es; other languages fall back to en).
+// OWNER: Ronak. Curated rights from data/rights.json in the tenant's language
+// (stored en + es; other languages translated by AI and cached; English if translation fails).
 import { NextResponse } from "next/server";
 import type { ApiError, RightsResponse } from "@/lib/contract";
-import { getRights, isCategory } from "@/lib/rights";
+import { getRightsLocalized, isCategory } from "@/lib/rights";
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -14,6 +15,6 @@ export async function POST(req: Request) {
   if (!Array.isArray(categories) || !categories.every(isCategory)) {
     return NextResponse.json<ApiError>({ error: "categories must be an array of Category values" }, { status: 400 });
   }
-  const rights = getRights(categories, typeof lang === "string" ? lang : "en");
+  const rights = await getRightsLocalized(categories, typeof lang === "string" ? lang : "en");
   return NextResponse.json<RightsResponse>({ rights });
 }

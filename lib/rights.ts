@@ -42,3 +42,15 @@ export function getNewcomerRights(lang: string): Right[] {
   const l = resolveLang(lang);
   return (data.newcomer as Entry[]).map((e) => toRight("other", e, l));
 }
+
+/** Rights in any language: stored text for en/es, AI translation (cached) for others, English if that fails. */
+export async function getRightsLocalized(categories: Category[], lang: string): Promise<Right[]> {
+  const base = (lang || "en").toLowerCase().split("-")[0];
+  const rights = getRights(categories, base);
+  if (resolveLang(base) === base) return rights; // stored language
+  const { translateTexts } = await import("@/lib/ai/translate");
+  const texts = rights.flatMap((r) => [r.rule, r.what_to_do]);
+  const out = await translateTexts(texts, base, "rights");
+  if (!out) return rights;
+  return rights.map((r, i) => ({ ...r, rule: out[2 * i], what_to_do: out[2 * i + 1] }));
+}

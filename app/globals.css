@@ -1,8 +1,26 @@
 @import "tailwindcss";
 
+/* Design tokens. Plan posted on issue #1; see DESIGN.md. */
+@theme {
+  --color-paper: #f5f6f3;
+  --color-ink: #14213d;
+  --color-ink-soft: #3d4a63;
+  --color-muted: #4a5568;
+  --color-line: #d5d9e0;
+  --color-teal: #0b6e69;
+  --color-teal-dark: #08524e;
+  --color-teal-wash: #e3f1ef;
+  --color-high: #b42318;
+  --color-high-wash: #fdecea;
+  --color-medium: #a44206;
+  --color-medium-wash: #fdf1e3;
+  --color-low: #475467;
+  --color-low-wash: #eceff3;
+}
+
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-ui), Arial, Helvetica, sans-serif;
+  --font-serif: var(--font-letter), Georgia, serif;
 }
 
 /* Light theme only, so the demo looks the same on every device. */
@@ -11,7 +29,42 @@
 }
 
 body {
-  background: #f8fafc;
-  color: #0f172a;
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Printing the letter prints only the letter. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-letter,
+  .print-letter * {
+    visibility: visible;
+  }
+  .print-letter {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
 }

@@ -11,7 +11,11 @@ export function languageName(lang: string): string {
   return LANG_NAMES[base] ?? lang;
 }
 
-export function analyzePrompt(lang: string): string {
+function nycDate(now: Date): string {
+  return now.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" });
+}
+
+export function analyzePrompt(lang: string, now: Date = new Date()): string {
   return `You help New York City tenants document housing problems for their landlord.
 Look at the photo and list every housing-condition problem that is clearly visible and that a tenant could ask the landlord to fix.
 
@@ -24,6 +28,10 @@ Categories:
 - lead_paint: peeling, chipping or cracking paint
 - safety_structural: missing smoke/CO detector, broken locks or doors, holes in walls/floors, damaged stairs, broken windows, collapsed ceiling
 - other: any other clear housing-condition problem
+
+Thermostats and thermometers: if one is visible, read the temperature (and the time, if shown). Today is ${nycDate(now)} in New York City.
+NYC heat season runs October 1 to May 31. During heat season, indoor temperature must be at least 68°F from 6 AM to 10 PM (when it is below 55°F outside, as is typical in winter) and at least 62°F from 10 PM to 6 AM.
+If the reading is below the minimum that applies, report a high-severity heat_hot_water issue, and in "evidence" state the reading, the time if visible, and the minimum it falls below (e.g. "Thermostat shows 65°F at 8:54 AM, below the 68°F daytime minimum"). If no time is shown, compare against 68°F. Outside heat season, only report heat if something is clearly broken.
 
 Severity: high = health or safety hazard now (large mold, active leak, infestation, exposed wiring, no heat); medium = needs repair soon; low = minor.
 Rules:
